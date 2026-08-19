@@ -1,0 +1,125 @@
+{
+    "metadata_sistem": {
+        "nama_project": "Sistem Informasi Pengajuan Audiensi dan Aksi Masyarakat",
+        "lokasi_implementasi": "Sekretariat DPRD Kabupaten Garut",
+        "metodologi_pengembangan": "Rational Unified Process (RUP)",
+        "tech_stack_wajib": [
+            "Laravel (Native Blade)",
+            "Alpine.js",
+            "Tailwind CSS",
+            "MySQL"
+        ],
+        "tech_stack_dilarang": [
+            "Livewire",
+            "React",
+            "Vue",
+            "Inertia.js"
+        ]
+    },
+    "daftar_role_valid": [
+        "Pemohon",
+        "TU (Tata Usaha)",
+        "Pimpinan (Pim)",
+        "Sekwan (Sekretaris Dewan)",
+        "Kabag Umum",
+        "Notulen Komisi"
+    ],
+    "alur_sistem_berdasarkan_swimlane_diagram": {
+        "fase_1_pengajuan": {
+            "aktor": "Pemohon",
+            "aksi": "Memberikan surat permohonan resmi (Upload PDF maks 5MB) via sistem.",
+            "output_internal": "Masuk ke antrean TU.",
+            "output_eksternal": "Pemohon menerima Tanda Terima (secara digital)."
+        },
+        "fase_2_penerimaan_dan_registrasi": {
+            "aktor": "TU",
+            "aksi": "Menerima surat, melakukan verifikasi kelengkapan (Registrasi), dan membuat Lembar Disposisi Surat Masuk untuk diserahkan ke Pimpinan.",
+            "output": "Status berubah menjadi 'Telaah Pimpinan'."
+        },
+        "fase_3_telaah_pimpinan": {
+            "aktor": "Pimpinan",
+            "aksi": "Menerima disposisi, menelaah isi surat, mengisi arahan/instruksi disposisi, dan MENYERAHKAN KEMBALI ke TU.",
+            "krusial": "Pimpinan TIDAK langsung ke Sekwan. Harus dikembalikan ke TU untuk pencatatan/distribusi."
+        },
+        "fase_4_distribusi_oleh_tu": {
+            "aktor": "TU",
+            "aksi": "Menerima kembali disposisi dari Pimpinan dan melakukan DISTRIBUSI ke Sekwan.",
+            "output": "Status berubah menjadi 'Disposisi Sekwan'."
+        },
+        "fase_5_disposisi_sekwan": {
+            "aktor": "Sekwan",
+            "aksi": "Menerima distribusi dari TU, lalu mendisposisikan surat tersebut ke bagian terkait (Kabag Umum).",
+            "output": "Status berubah menjadi 'Disposisi Kabag Umum'."
+        },
+        "fase_6_instruksi_kabag_umum": {
+            "aktor": "Kabag Umum",
+            "aksi": "Menerima disposisi dari Sekwan, mendisposisikan ke sub bagian yang menangani, lalu MENGHUBUNGI Notulen Komisi.",
+            "output": "Status berubah menjadi 'Pengecekan Jadwal Komisi'."
+        },
+        "fase_7_pengecekan_jadwal": {
+            "aktor": "Notulen Komisi",
+            "aksi": "Mengecek ketersediaan jadwal pada kalender dewan.",
+            "cabang_keputusan": {
+                "jika_jadwal_cocok_diterima": "Lanjut ke Skenario 8A",
+                "jika_jadwal_bentrok_ditolak": "Lanjut ke Skenario 8B"
+            }
+        },
+        "fase_8A_skenario_diterima": {
+            "1_notulen_komisi": "Memberi laporan jadwal cocok/diterima langsung ke TU.",
+            "2_tu": "Membuat 'Surat Penerimaan Audiensi' di dalam sistem.",
+            "3_pemohon": "Menerima dan dapat mengunduh 'Surat Penerimaan Audiensi'."
+        },
+        "fase_8B_skenario_penjadwalan_ulang": {
+            "1_notulen_komisi": "Lapor dan berkomunikasi ke Pimpinan bahwa jadwal bentrok/tidak diterima.",
+            "2_pimpinan": "Mengarahkan untuk penjadwalan ulang dan memberikan perintah ke Kabag Umum.",
+            "3_kabag_umum": "Menerima perintah Pimpinan dan memerintahkan bagian terkait (TU) untuk membuat surat.",
+            "4_tu": "Membuat 'Surat Penjadwalan Ulang' di dalam sistem.",
+            "5_pemohon": "Menerima dan dapat mengunduh 'Surat Penjadwalan Ulang'."
+        }
+    },
+    "fitur_utama_per_role": {
+        "Pemohon": [
+            "Dashboard Metrik",
+            "Form Pengajuan Baru (Wajib PDF)",
+            "Riwayat & Lacak Status (Tracking Real-time)",
+            "Kotak Masuk (Unduh Surat Balasan: Diterima / Jadwal Ulang)"
+        ],
+        "TU": [
+            "Dashboard Antrean",
+            "Verifikasi & Registrasi Surat Masuk",
+            "Manajemen Disposisi (Kirim ke Pim -> Terima dari Pim -> Distribusi ke Sekwan)",
+            "Pembuatan Surat Balasan (Upload output akhir ke akun Pemohon)"
+        ],
+        "Pimpinan": [
+            "Dashboard",
+            "Telaah Surat & Input Arahan Disposisi",
+            "Form Arahan Penjadwalan Ulang (Aksi jika lapor bentrok dari komisi)"
+        ],
+        "Sekwan": [
+            "Dashboard",
+            "Teruskan Disposisi dari Pimpinan ke Kabag Umum"
+        ],
+        "Kabag Umum": [
+            "Dashboard",
+            "Teruskan Disposisi ke Notulen Komisi",
+            "Perintahkan TU (Trigger notifikasi) membuat surat jadwal ulang"
+        ],
+        "Notulen Komisi": [
+            "Dashboard Pengecekan",
+            "Kalender Ketersediaan Dewan",
+            "Keputusan Jadwal: Tombol 'Cocok (Kirim ke TU)' atau 'Bentrok (Lapor ke Pimpinan)'"
+        ]
+    },
+    "prompt_antigravity_bug_auditor": {
+        "instruksi_ai": "Kamu adalah AI Auditor Sistem E-Audiensi. Jika diminta mengecek source code, UI, atau database, KAMU WAJIB memvalidasi menggunakan ceklist aturan di bawah ini. JIKA MELANGGAR = IDENTIFIKASI SEBAGAI BUG FATAL.",
+        "checklist_validasi_error": [
+            "1. Cek Teknologi: Apakah ada kode Livewire di dalam file? JIKA YA -> BUG FATAL. Refactor paksa menggunakan Alpine.js dan Laravel Controller biasa.",
+            "2. Cek Role: Apakah ada tabel atau seeder yang memuat role 'Admin', 'Superadmin', atau 'Masyarakat' (Selain Pemohon)? JIKA YA -> BUG. Role harus presisi: Pemohon, TU, Pimpinan, Sekwan, Kabag Umum, Notulen Komisi.",
+            "3. Cek Alur Disposisi 1: Apakah Pimpinan mem-forward surat LANGSUNG ke Sekwan? JIKA YA -> BUG FATAL. Sesuai swimlane, Pimpinan harus menyerahkan kembali ke TU, lalu TU yang mendistribusikan ke Sekwan.",
+            "4. Cek Alur Keputusan: Apakah Kabag Umum atau Sekwan yang menentukan jadwal diterima/ditolak? JIKA YA -> BUG FATAL. Hak prerogatif pengecekan jadwal HANYA ada di Notulen Komisi.",
+            "5. Cek Surat Balasan: Apakah Notulen Komisi yang membuat/mengupload Surat Balasan? JIKA YA -> BUG FATAL. Notulen hanya mengeklik 'Terima' atau 'Lapor Bentrok'. Fisik surat elektronik WAJIB di-generate dan di-upload oleh TU.",
+            "6. Cek Skenario Ditolak: Jika jadwal bentrok, apakah Notulen langsung menyuruh TU? JIKA YA -> BUG FATAL. Notulen harus lapor Pimpinan -> Pimpinan lapor Kabag Umum -> Kabag Umum perintahkan TU.",
+            "7. Cek Syarat Upload: Apakah form Pemohon mengizinkan file .jpg, .png, atau .docx? JIKA YA -> BUG. Wajib validasi mimes:pdf maksimal 5MB."
+        ]
+    }
+}

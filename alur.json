@@ -1,0 +1,172 @@
+{
+    "project": "Sistem Informasi E-Audiensi DPRD Kabupaten Garut",
+    "tema_desain_global": {
+        "warna_utama": "Biru Gelap (bg-blue-900) - Mencerminkan instansi pemerintahan yang formal dan terpercaya",
+        "warna_aksen": "Kuning/Emas (text-amber-500) - Menyesuaikan elemen warna logo daerah/DPRD",
+        "latar_belakang": "Abu-abu Terang (bg-gray-50) - Untuk memberikan kontras yang baik pada konten",
+        "teks_utama": "Abu-abu Gelap (text-gray-800) - Untuk keterbacaan (readability) yang optimal",
+        "font_utama": "Inter atau Roboto - Clean, modern, dan profesional",
+        "layout_dasar": "Sidebar Navigasi Kiri (Warna dinamis per role) + Header Atas + Area Konten Utama bergaya card (rounded-lg, shadow-sm)"
+    },
+    "state_machine": [
+        "Menunggu Registrasi",
+        "Menelaah Surat Masuk",
+        "Disposisi Sekwan",
+        "Disposisi Kabag Umum",
+        "Pengecekan Jadwal",
+        "Disetujui",
+        "Arahan Penjadwalan Ulang",
+        "Selesai"
+    ],
+    "roles": [
+        {
+            "role_name": "Pemohon",
+            "tugas_utama": "Mengajukan surat dan memantau status (Tracking)",
+            "batasan": "Tidak bisa melihat pengajuan user lain, tidak bisa mengubah status surat.",
+            "tema_warna_dasbor": "Biru (bg-blue-600) - Memberikan kesan pelayanan publik yang ramah dan umum.",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/Pemohon/",
+                "view_path": "resources/views/pemohon/",
+                "layout_path": "resources/views/layouts/pemohon.blade.php"
+            },
+            "fitur": [
+                "Create Audience",
+                "Tracking",
+                "Download Surat Balasan"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": null,
+                    "aksi": "Melakukan submit form pengajuan audiensi",
+                    "status_berikutnya": "Menunggu Registrasi"
+                }
+            ]
+        },
+        {
+            "role_name": "TU (Tata Usaha)",
+            "tugas_utama": "Gatekeeper dan pengelola dokumen keluar-masuk",
+            "batasan": "Hanya meneruskan surat, tidak menentukan keputusan diterima/ditolaknya jadwal.",
+            "tema_warna_dasbor": "Hijau/Emerald (bg-emerald-600) - Identik dengan proses verifikasi dan penyelesaian (Go/Pass).",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/Tu/",
+                "view_path": "resources/views/tu/",
+                "layout_path": "resources/views/layouts/tu.blade.php"
+            },
+            "fitur": [
+                "Verifikasi & Disposisi Awal",
+                "Penerbitan Surat Balasan",
+                "Upload Arsip Akhir"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": "Menunggu Registrasi",
+                    "aksi": "Verifikasi surat dan disposisi ke Pimpinan",
+                    "status_berikutnya": "Menelaah Surat Masuk"
+                },
+                {
+                    "kondisi_awal": [
+                        "Disetujui",
+                        "Arahan Penjadwalan Ulang"
+                    ],
+                    "aksi": "Menerbitkan dan mengunggah Surat Penerimaan atau Penjadwalan Ulang",
+                    "status_berikutnya": "Tetap (Menunggu Audiensi Dilaksanakan)"
+                },
+                {
+                    "kondisi_awal": "Disetujui (Setelah hari H)",
+                    "aksi": "Mengunggah Berita Acara dan Notulensi",
+                    "status_berikutnya": "Selesai"
+                }
+            ]
+        },
+        {
+            "role_name": "Pimpinan",
+            "tugas_utama": "Menelaah surat dan memberikan arahan disposisi awal",
+            "batasan": "Hanya memproses surat yang masuk ke tahap penelaahan atau butuh arahan ulang.",
+            "tema_warna_dasbor": "Ungu/Indigo (bg-indigo-700) - Melambangkan otoritas, eksekutif, dan pengambil keputusan.",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/Pimpinan/",
+                "view_path": "resources/views/pimpinan/",
+                "layout_path": "resources/views/layouts/pimpinan.blade.php"
+            },
+            "fitur": [
+                "Disposisi Pimpinan",
+                "Arahan Reschedule"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": "Menelaah Surat Masuk",
+                    "aksi": "Memberikan instruksi dan mendisposisikan surat ke Sekwan",
+                    "status_berikutnya": "Disposisi Sekwan"
+                }
+            ]
+        },
+        {
+            "role_name": "Sekwan (Sekretaris Dewan)",
+            "tugas_utama": "Distributor tingkat atas",
+            "batasan": "Tidak mengubah isi surat, hanya meneruskan disposisi.",
+            "tema_warna_dasbor": "Teal/Tosca (bg-teal-600) - Elegan dan berfokus pada manajemen serta koordinasi.",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/Sekwan/",
+                "view_path": "resources/views/sekwan/",
+                "layout_path": "resources/views/layouts/sekwan.blade.php"
+            },
+            "fitur": [
+                "Teruskan Disposisi"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": "Disposisi Sekwan",
+                    "aksi": "Menerima disposisi pimpinan dan meneruskan ke Kabag Umum",
+                    "status_berikutnya": "Disposisi Kabag Umum"
+                }
+            ]
+        },
+        {
+            "role_name": "Kabag Umum",
+            "tugas_utama": "Distributor teknis ke sub-bagian",
+            "batasan": "Hanya memproses surat dari Sekwan.",
+            "tema_warna_dasbor": "Oranye/Amber (bg-amber-600) - Menandakan kegiatan operasional dan teknis (Work in progress).",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/KabagUmum/",
+                "view_path": "resources/views/kabag-umum/",
+                "layout_path": "resources/views/layouts/kabag-umum.blade.php"
+            },
+            "fitur": [
+                "Instruksi Pengecekan"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": "Disposisi Kabag Umum",
+                    "aksi": "Meneruskan instruksi ke Notulen Komisi untuk cek jadwal",
+                    "status_berikutnya": "Pengecekan Jadwal"
+                }
+            ]
+        },
+        {
+            "role_name": "Notulen Komisi",
+            "tugas_utama": "Validasi ketersediaan jadwal anggota dewan",
+            "batasan": "Tidak menerbitkan surat secara langsung, hanya memberi keputusan ketersediaan.",
+            "tema_warna_dasbor": "Merah/Rose (bg-rose-600) - Mengindikasikan area kritis untuk validasi (titik henti penentuan jadwal).",
+            "arsitektur_folder": {
+                "controller_path": "app/Http/Controllers/NotulenKomisi/",
+                "view_path": "resources/views/notulen-komisi/",
+                "layout_path": "resources/views/layouts/notulen-komisi.blade.php"
+            },
+            "fitur": [
+                "Validasi Jadwal"
+            ],
+            "alur": [
+                {
+                    "kondisi_awal": "Pengecekan Jadwal",
+                    "aksi": "Jadwal tersedia (Cocok)",
+                    "status_berikutnya": "Disetujui"
+                },
+                {
+                    "kondisi_awal": "Pengecekan Jadwal",
+                    "aksi": "Jadwal bentrok (Tidak Cocok)",
+                    "status_berikutnya": "Arahan Penjadwalan Ulang"
+                }
+            ]
+        }
+    ]
+}
